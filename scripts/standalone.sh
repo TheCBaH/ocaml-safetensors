@@ -11,6 +11,7 @@ mkdir -p "$work/source" "$work/client"
 git -C "$root" archive HEAD | tar -x -C "$work/source"
 compiler=$(ocamlc -version)
 version=$(python3 "$work/source/scripts/package-version.py")
+namespace_check=$(command -v namespace-check)
 unset OPAMSWITCH
 export OPAMROOT="$work/opam"
 opam init --bare --no-setup --disable-sandboxing --yes
@@ -100,7 +101,7 @@ opam exec --switch "$work/switch" -- dune build --root "$work/client" @all
 run_offline "$work/client/_build/default/reader.exe" "$work/source/test/fixtures/bf16.safetensors"
 lib=$(opam var --switch "$work/switch" lib)
 mkdir -p "$root/.cache/reports"
-opam exec --switch "$work/switch" -- sh "$root/scripts/namespace-check.sh" --fail \
+opam exec --switch "$work/switch" -- "$namespace_check" --fail \
   --prefix Safetensors --expect-libs "$root/scripts/namespace.expect" \
   "install=$lib/safetensors" "install=$lib/safetensors-unix" | tee "$root/.cache/reports/namespace.txt"
 {
